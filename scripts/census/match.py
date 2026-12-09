@@ -1,0 +1,25 @@
+import re,pandas as pd
+norm=lambda s: re.sub(r'[^A-Z0-9]','',str(s).upper())
+G='/mnt/user-data/uploads/Industry Capstone/data/'
+b=pd.read_csv(G+'global_census/global_fc_boards_hq.csv',low_memory=False)
+v=pd.read_csv(G+'global_census/global_fc_vendors_hq.csv',low_memory=False)
+p=pd.read_csv(G+'master/fc_master_products.csv',low_memory=False)
+c=pd.read_csv(G+'master/tier_test_2026-11-13/fc_capability_levels_clean.csv',low_memory=False)
+m=pd.read_csv(G+'master/fc_master_companies.csv',low_memory=False)
+keys=set(b.board_key.dropna().map(norm))|set(p['product'].dropna().str.split('|').explode().map(norm))
+keys|=set(c.other_names.dropna().str.split(';').explode().map(norm))
+mids=set(b.manufacturer_id.dropna().map(norm))|set(v.betaflight_id.dropna().astype(str).str.split(r'[;, ]').explode().map(norm))
+names=set(m.company.dropna().map(norm))|set(m.local_name.dropna().map(norm))|set(v.vendor.dropna().map(norm))|set(b.vendor.dropna().map(norm))
+x=pd.read_csv('/home/claude/exp/raw_extract.csv')
+x['board_in_census']=x.board_key.isin(keys)
+def maker_known(r):
+    if norm(r.manufacturer_id) and norm(r.manufacturer_id) in mids: return True
+    n=norm(r.maker)
+    return bool(n) and any(n==k or (len(n)>=5 and (n in k or k in n)) for k in names if len(k)>=4)
+x['maker_known']=x.apply(maker_known,axis=1)
+x.to_pickle('/home/claude/exp/x.pkl')
+print(x.groupby('source')[['board_in_census','maker_known']].agg(['sum','size']))
+nb=x[~x.board_in_census].drop_duplicates('board_key')
+print('new unique board keys:',len(nb))
+nm=x[~x.maker_known & (x.maker.fillna('')!='')].groupby(['maker','maker_url'],dropna=False).agg(n=('board','size'),src=('source',lambda s:'; '.join(sorted(set(s)))),codes=('manufacturer_id',lambda s:','.join(sorted(set(map(str,s)))))).sort_values('n',ascending=False)
+print(len(nm)); print(nm.to_string())

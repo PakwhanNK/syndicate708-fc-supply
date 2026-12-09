@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+desktop.ini
+~$*
+CLAUDE_CODE_HANDOFF.md
