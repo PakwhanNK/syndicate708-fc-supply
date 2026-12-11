@@ -119,13 +119,15 @@ countries.sort(key=lambda c: -len(c["companies"]))
 
 new = dict(old)
 new["countries"] = countries
-new["compiled"] = datetime.date(2026, 12, 10).isoformat()
+new["compiled"] = datetime.date(2026, 12, 11).isoformat()
 data_json = json.dumps(new, ensure_ascii=False)
 html = html[:i0] + data_json + html[i0 + end:]
 
 # ---- page patches: C1–C3 classes, producer count = confirmed + likely, HQ evidence grade ----
 def sub(old_s, new_s, count=1):
     global html
+    if html.count(new_s) == count and (old_s not in new_s or html.count(old_s) == count):
+        return  # already applied (rebuilding from a page this script made)
     n = html.count(old_s)
     assert n == count, (old_s[:60], n)
     html = html.replace(old_s, new_s)
@@ -141,6 +143,10 @@ html = html[:ti] + "const TIER_DEF = " + json.dumps({
     "Unknown (in development)": "FC under development; no product yet",
     "N/A (not an FC maker)": "Buys FCs, or is an adjacent supplier / unchecked lead",
     "N/A (R&D only)": "Research or patents; no FC product"}, ensure_ascii=False) + html[te:]
+gi = html.find("const GRADE_DEF = ")
+if gi >= 0:  # rebuilding: replace the existing definition
+    html = html[:gi] + html[html.find(";\n", gi) + 2:]
+    ti = html.find("const TIER_DEF = ")
 html = html[:ti] + "const GRADE_DEF = " + json.dumps(GRADE_DEF) + ";\n" + html[ti:]
 
 sub('producers:list.filter(r=>PRODUCER.has(r.cat)).length', 'producers:list.filter(r=>r.cert==="confirmed"||r.cert==="likely").length')
@@ -162,8 +168,10 @@ sub('${x.tier?`<div style="margin-top:4px;font-size:.8rem"><span class="pill">${
     '${x.tier?`<div style="margin-top:4px;font-size:.8rem"><span class="pill">${esc(x.tier)}</span> ${esc(TIER_DEF[x.tier]||"")}</div>`:""}\n    <div style="margin-top:4px;font-size:.8rem">HQ ${esc(x.country)} · evidence ${x.hqGrade?`<span class="pill">${esc(x.hqGrade)}</span> ${esc(GRADE_DEF[x.hqGrade])}`:"not checked"}${x.hq?` (${esc(x.hq)})`:""}</div>')
 sub('"producer_status","hq_check",', '"producer_status","top_class","hq_evidence_grade","hq_check",')
 sub('CERTS[x.cert],x.hq??"",', 'CERTS[x.cert],x.tier??"",x.hqGrade??"",x.hq??"",')
-sub("<title>Flight Controller Atlas</title>", "<title>Flight Controller Atlas</title>\n<meta name=\"claude:search\" content=\"An interactive world map of drone flight-controller makers by country. Hover or open a country to see its companies, producer status, capability class (C1 to C3), HQ evidence grade and the main chips on their boards. A second tab holds the underlying data tables.\">")
-html = html.replace("</style>", "</style><style>:root{--s-unrated:var(--s-none)}</style>", 1)
+if 'name="claude:search"' not in html:
+  sub("<title>Flight Controller Atlas</title>", "<title>Flight Controller Atlas</title>\n<meta name=\"claude:search\" content=\"An interactive world map of drone flight-controller makers by country. Hover or open a country to see its companies, producer status, capability class (C1 to C3), HQ evidence grade and the main chips on their boards. A second tab holds the underlying data tables.\">")
+if "--s-unrated" not in html:
+    html = html.replace("</style>", "</style><style>:root{--s-unrated:var(--s-none)}</style>", 1)
 open(f"{OUT}/index.html", "w", encoding="utf-8").write(html)
 
 # ---- datasets.js: replace the two master tables with the release files, add U.S. drone makers ----
@@ -193,6 +201,8 @@ us = table(usfirms, id="us-drone-makers", group="United States", title="U.S. dro
            facets=["in_scope", "required_fc_class", "fc_source", "market_orientation"], links=["url", "fc_source_url"], wide=["evidence"])
 out = []
 for d in DS:
+    if d["id"] == us["id"]:
+        continue  # rebuilding: re-added below
     out.append(newds.get(d["id"], d))
     if d["id"] == "blue-fc":
         out.append(us)
