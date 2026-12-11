@@ -1,28 +1,20 @@
 file,col,type,meaning
 fc_companies.csv,company,text,Company name in English (one row per company)
 fc_companies.csv,local_name,text,Company name in local script
+fc_companies.csv,website,link,Company website
 fc_companies.csv,country,text,HQ country; blank when not established
 fc_companies.csv,producer_status,code,Is it an FC maker: confirmed / likely / unsure (in development or R&D) / none (buys FCs or adjacent supplier)
 fc_companies.csv,atlas_role,text,"Role in the supply chain (FC board brand, FC maker, drone OEM with in-house FC, reseller, …)"
-fc_companies.csv,category,code,Short role group: maker / inhouse / buyer / candidate / …
 fc_companies.csv,producer_confidence,code,Confidence that the firm makes FCs (not HQ confidence): High / Medium / Low
 fc_companies.csv,hq_evidence,code,"How sure we are of the HQ country: A = official database (registry, Blue UAS, USAspending, FCC, …); B = phone country code and address agree, or own legal-entity page; C = one signal only (website, address, phone or China ICP licence); D = press, firmware brand or directory listing only; blank = country not established"
-fc_companies.csv,hq_basis,text,"The source behind the HQ country and its grade (registry entry, trademark owner, phone and address, …); ""see evidence"" when the reasoning is in evidence; blank when no HQ check was made"
-fc_companies.csv,hq_link,link,Source for the HQ call
-fc_companies.csv,website,link,Company website
-fc_companies.csv,evidence,text,"Company-specific evidence that it makes FCs. Blank for firmware-census brands with nothing beyond their board counts (see fw_*); census brands are the name in the firmware repo, not necessarily the legal manufacturer"
+fc_companies.csv,hq_source,link,"Link to the source behind the HQ country and its grade; where a source has no link, it is described in evidence after ""HQ source:"""
+fc_companies.csv,evidence,text,"Company-specific evidence that it makes FCs, ending with ""HQ source: …"" when the HQ source is a description rather than a link. Blank for firmware-census brands with nothing beyond their board counts; census brands are the name in the firmware repo, not necessarily the legal manufacturer"
 fc_companies.csv,evidence_link,link,Source for the evidence
 fc_companies.csv,sources,text,"Which searches found the company (registry, census, drone-maker search, …), separated by ""; """
 fc_companies.csv,n_sources,integer,Number of sources in sources
 fc_companies.csv,n_products,integer,FC products found for the company
-fc_companies.csv,n_open_boards,integer,FC boards in open-source firmware
-fc_companies.csv,fw_boards,integer,Boards in the firmware census
-fc_companies.csv,fw_ArduPilot,integer,Census boards defined in ArduPilot
-fc_companies.csv,fw_PX4,integer,Census boards defined in PX4
-fc_companies.csv,fw_Betaflight,integer,Census boards defined in Betaflight
-fc_companies.csv,fw_INAV,integer,Census boards defined in INAV
-fc_companies.csv,fw_Rotorflight,integer,Census boards defined in Rotorflight
-fc_companies.csv,fw_registry,integer,ArduPilot board IDs reserved with no public board configuration (boards may be in the pipeline)
+fc_companies.csv,n_open_boards,integer,FC boards in the open-source firmware census (matches the company's census rows in fc_boards.csv)
+fc_companies.csv,fw_boards,text,"Census boards per firmware, as ""ArduPilot: 3; PX4: 1"" (firmware: ArduPilot, PX4, Betaflight, INAV, Rotorflight; registry = ArduPilot board IDs reserved with no public configuration). A board in several firmwares counts in each, so the parts can add up to more than n_open_boards. Zero counts are left out"
 fc_companies.csv,mcu_summary,text,Main processors on its boards with counts
 fc_boards.csv,product_id,text,Board ID (unique)
 fc_boards.csv,product,text,Board name
@@ -31,17 +23,17 @@ fc_boards.csv,company,text,Maker (matches fc_companies.company)
 fc_boards.csv,hq_country,text,Maker's HQ country; blank when the maker is unknown or the board is an open design (see vendor_verification)
 fc_boards.csv,evidence_group,code,Open-source census (measured) / Vendor-sourced (lower bound)
 fc_boards.csv,source_dataset,text,Census batch or research pass the row came from
-fc_boards.csv,vendor_verification,code,"Evidence that the board belongs to that company: A = firmware repo vendor field; B = repo text, same-family manufacturer ID, or checked against maker docs; C = board-name prefix or name inference only; D = no company or unsupported; R = researched (vendor docs, registry, awards); N/A = open design, not a company"
+fc_boards.csv,vendor_verification,code,"Evidence that the board belongs to that company: A = firmware repo vendor field; B = repo text, same-family manufacturer ID, or checked against maker docs; C = board-name prefix or name inference only; D = no company or unsupported; R = researched (vendor docs, registry, awards); n/a = open design, not a company"
 fc_boards.csv,vendor_evidence,code,"What the vendor match rests on, codes separated by "";"": bf_manufacturer_id = Betaflight Manufacturers.md ID; rf_manufacturer_id = Rotorflight manufacturer ID (Betaflight list); ap_board_id_range = owner of the ArduPilot board-ID range (board_types.txt); ap_readme_produced_by = ArduPilot hwdef README 'produced by'; ap_readme_names = ArduPilot hwdef/README names the company; ap_usb_manufacturer = ArduPilot hwdef USB_STRING_MANUFACTURER; px4_vendor_folder = PX4 boards/<vendor> folder; inav_target = INAV target.h names the company; open_design = PX4/Pixhawk reference design or OpenPilot open hardware; name_prefix = board name starts with the brand, no vendor field or text; none_in_repo = no vendor field in any repo; none_found = no vendor field, text or prefix match. Other evidence is in note"
 fc_boards.csv,registry_only,true/false,Only a reserved ArduPilot board ID; no public board
 fc_boards.csv,firmware,text,"Firmware that defines the board, joined with "" + """
 fc_boards.csv,mcu,text,Main processor
 fc_boards.csv,imu_count,integer,Number of IMUs
 fc_boards.csv,can_ports,integer,Number of CAN ports
-fc_boards.csv,c_level,code,"Capability class: C1 = stabilize only (Betaflight-family firmware, no stored missions); C2 = navigate (mission firmware or vendor autopilot with waypoints and return-to-home); C3 = C2 plus 2+ IMUs and CAN, or documented sensor redundancy; Unknown = no config or product data; Unresolved = vendor autopilot, redundancy not confirmed; N/A (peripheral) = not a flight controller"
+fc_boards.csv,c_level,code,"Capability class: C1 = stabilize only (Betaflight-family firmware, no stored missions); C2 = navigate (mission firmware or vendor autopilot with waypoints and return-to-home); C3 = C2 plus 2+ IMUs and CAN, or documented sensor redundancy; Unresolved = vendor autopilot, redundancy not confirmed; n/a = not a flight controller (peripheral); blank = no config or product data (see level_reason)"
 fc_boards.csv,c_range,code,"Range of possible classes: C1 / C2 / C3 / C2–C3 (C2 floor, C3 not confirmed); blank when unknown"
 fc_boards.csv,c_basis,code,"What the class rests on: measured_config = the board's firmware config file; measured_family = its firmware family; vendor_docs = vendor documents or board page; reseller_spec = reseller spec sheet; lower_bound = navigation firmware, IMU/CAN not checked; peripheral = CAN/peripheral board, not an FC; blank = no evidence"
-fc_boards.csv,level_reason,code,"Rule that set the class: stab_only = stabilization firmware or FPV product, no stored missions (C1); nav_basic = navigation firmware with <2 IMUs or no CAN (C2); nav_unchecked = navigation firmware, IMU count/CAN not checked (C2 lower bound); nav_redundant = navigation firmware + 2+ IMUs + CAN (C3); sensor_redundant = documented sensor redundancy (C3); proc_redundant = documented processor redundancy (C3, plus processor_redundant); redund_unpublished = autopilot, redundancy not published (C2–C3); partial_redund = vendor states single-string or partial redundancy; registry_only = only a reserved ArduPilot board ID (Unknown); no_product = in-house FC with no published product (Unknown); no_spec = product known, spec not published (Unknown); companion = companion computer, flight MCU is separate (Unknown); peripheral = no IMU/outputs (N/A). Board-specific detail is in note"
+fc_boards.csv,level_reason,code,"Rule that set the class: stab_only = stabilization firmware or FPV product, no stored missions (C1); nav_basic = navigation firmware with <2 IMUs or no CAN (C2); nav_unchecked = navigation firmware, IMU count/CAN not checked (C2 lower bound); nav_redundant = navigation firmware + 2+ IMUs + CAN (C3); sensor_redundant = documented sensor redundancy (C3); proc_redundant = documented processor redundancy (C3, plus processor_redundant); redund_unpublished = autopilot, redundancy not published (C2–C3); partial_redund = vendor states single-string or partial redundancy; registry_only = only a reserved ArduPilot board ID (class blank); no_product = in-house FC with no published product (class blank); no_spec = product known, spec not published (class blank); companion = companion computer, flight MCU is separate (class blank); peripheral = no IMU/outputs (class n/a). Board-specific detail is in note"
 fc_boards.csv,processor_redundant,true/false,Vendor documents redundant flight processors (beyond C3)
 fc_boards.csv,onboard_compute,text,Companion computer on the board (yes or the chip name)
 fc_boards.csv,list_price_usd,number,List price in USD where found
@@ -49,20 +41,15 @@ fc_boards.csv,evidence_url,link,Source for the board's specs and class
 fc_boards.csv,note,text,"Board-specific detail, parts separated by "" | "" and labelled: class: (detail behind level_reason), range: (detail behind c_range), vendor: (other vendor evidence), redundancy: (vendor statement on redundancy), certification: (assurance claims such as Blue UAS, NDAA compliant, made in USA)"
 us_drone_makers.csv,firm,text,Firm name (one row per U.S. drone maker)
 us_drone_makers.csv,in_scope,true/false,Counted in the 200 in-scope makers
-us_drone_makers.csv,list_status,text,"Why a firm is in or out (keep, added 2026-12-07, out of scope: consumer/toy, not an FC buyer, exited drones, …)"
-us_drone_makers.csv,operating_status,code,active / acquired / unknown
+us_drone_makers.csv,operating_status,code,active / acquired; blank when unknown
 us_drone_makers.csv,parent_in_list,text,Parent company when the parent is also in the list (matches firm)
 us_drone_makers.csv,foreign_parent,text,Foreign parent company
-us_drone_makers.csv,uas_groups,text,"DoD UAS size groups the firm makes (G1, G2, G3)"
-us_drone_makers.csv,G1,true/false,Makes Group 1 drones
-us_drone_makers.csv,G2,true/false,Makes Group 2 drones
-us_drone_makers.csv,G3,true/false,Makes Group 3 drones
+us_drone_makers.csv,uas_groups,text,"DoD UAS size groups the firm makes, separated by "";"" (G1–G5); blank when unknown"
 us_drone_makers.csv,market_orientation,code,military / civil / dual_use
 us_drone_makers.csv,morphologies,text,"Airframe types separated by ""; "" (multirotor, fixed_wing, vtol_hybrid, …)"
-us_drone_makers.csv,required_fc_class,code,"Lowest FC class its drones need (C1, C2, >=C2, C3, …; see c_level in fc_boards.csv); blank when unknown or out of scope (see list_status)"
-us_drone_makers.csv,basis,text,What the required class rests on
-us_drone_makers.csv,evidence,text,Evidence for the required class
-us_drone_makers.csv,url,link,Source for the required class
-us_drone_makers.csv,fc_source,code,in-house / outsourced / co-developed / mixed / unknown
+us_drone_makers.csv,required_fc_class,code,"Lowest FC class its drones need (C1, C2, >=C2, C3, …; see c_level in fc_boards.csv); blank when unknown or out of scope (see note)"
+us_drone_makers.csv,url,link,Source for the required FC class
+us_drone_makers.csv,fc_source,code,in-house / outsourced / co-developed / mixed (mostly in-house); blank when unknown
 us_drone_makers.csv,fc_source_evidence,text,Evidence for the FC source
 us_drone_makers.csv,fc_source_url,link,Source for the FC source
+us_drone_makers.csv,note,text,"Why the firm is out of scope (""out of scope: consumer/toy"", ""not an FC buyer"", …) or when it was added (""added 2026-12-07""); blank for firms in the original list and in scope"

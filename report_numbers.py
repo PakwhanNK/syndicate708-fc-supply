@@ -48,8 +48,8 @@ print("vendor-sourced boards with a class (lower bounds):",
 u = pd.read_csv(D / "us_drone_makers.csv")
 ins = u[u.in_scope]
 print("\n== 4.4 U.S. drone makers in scope:", len(ins), "of", len(u))
-print("FC source:", ins.fc_source.value_counts().to_dict())
-print("known source:", pct((ins.fc_source != "unknown").sum(), len(ins)))
+print("FC source:", ins.fc_source.fillna("unknown").value_counts().to_dict())
+print("known source:", pct(ins.fc_source.notna().sum(), len(ins)))  # blank = unknown
 
 # 1.1 Demand context
 ddp = pd.read_csv(D / "supplementary" / "drone_dominance_orders.csv")

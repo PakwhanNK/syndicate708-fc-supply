@@ -79,11 +79,11 @@ by_country = collections.defaultdict(list)
 for c in comps:
     o = old_co.get(c["company"], {})
     status = c["producer_status"] or "unrated"
-    fw = {"boards": num(c["fw_boards"]), "ArduPilot": num(c["fw_ArduPilot"]), "PX4": num(c["fw_PX4"]),
-          "Betaflight": num(c["fw_Betaflight"]), "INAV": num(c["fw_INAV"]), "Rotorflight": num(c["fw_Rotorflight"]),
-          "registry": num(c["fw_registry"])}
+    per_fw = dict(p.split(": ") for p in c["fw_boards"].split("; ") if p)  # "ArduPilot: 3; PX4: 1"
+    fw = {"boards": num(c["n_open_boards"]) if per_fw else 0}
+    fw.update({k: num(per_fw.get(k)) for k in ("ArduPilot", "PX4", "Betaflight", "INAV", "Rotorflight", "registry")})
     grade = c["hq_evidence"] if c["hq_evidence"] in GRADE_DEF else ""
-    rec = {"name": c["company"], "local": c["local_name"], "role": c["atlas_role"], "cat": c["category"] or "candidate",
+    rec = {"name": c["company"], "local": c["local_name"], "role": c["atlas_role"], "cat": c.get("category") or o.get("cat") or "candidate",
            "evidence": c["evidence"], "website": c["website"], "link": c["evidence_link"],
            "sources": [s.strip() for s in c["sources"].split(";") if s.strip()],
            "confidence": conf(c["producer_confidence"]), "active": c.get("active", ""), "lastYear": c.get("last_product_year", ""),
@@ -94,10 +94,8 @@ for c in comps:
         rec["fw"] = fw
     if c["mcu_summary"]:
         rec["mcu"] = c["mcu_summary"]
-    if c["hq_basis"]:
-        rec["hq"] = c["hq_basis"]
-    if c["hq_link"]:
-        rec["hqlink"] = c["hq_link"]
+    if c["hq_source"]:
+        rec["hqlink"] = c["hq_source"]
     by_country[c["country"] or "Not yet tagged"].append(rec)
 
 chips = collections.defaultdict(collections.Counter)
@@ -189,7 +187,7 @@ newds = {
     "master-companies": table(comps, id="master-companies", group="Global", title="FC companies (release)",
         blurb="One row per company on the map: role, producer status, HQ country with evidence grade (A registry/list, B phone+address agree, C single signal, D none), firmware board counts and main chips. Includes the 2026-12-10 HQ upgrades. The map is built from this file.",
         src=rel_note, url="", file="release/data/fc_companies.csv",
-        facets=["country", "category", "producer_status", "hq_evidence"], links=["website", "evidence_link", "hq_link"], wide=["evidence"]),
+        facets=["country", "producer_status", "hq_evidence"], links=["website", "evidence_link", "hq_source"], wide=["evidence"]),
     "master-products": table(boards, id="master-products", group="Global", title="FC boards (release)",
         blurb="Every FC board in one schema: 1,174 open-source census boards plus 114 vendor-sourced products, each with maker, HQ country, firmware, chip, IMU and CAN counts and its C1–C3 capability class. Code columns (level_reason, c_basis, vendor_evidence) are defined in release/data/data_dictionary.csv.",
         src=rel_note, url="", file="release/data/fc_boards.csv",
@@ -198,7 +196,7 @@ newds = {
 us = table(usfirms, id="us-drone-makers", group="United States", title="U.S. drone makers and the FC class they need",
            blurb="219 U.S. drone makers (200 in scope) with their drone groups, the FC class their drones need (highest across their drones) and whether they build or buy the FC.",
            src=rel_note, url="", file="release/data/us_drone_makers.csv",
-           facets=["in_scope", "required_fc_class", "fc_source", "market_orientation"], links=["url", "fc_source_url"], wide=["evidence"])
+           facets=["in_scope", "required_fc_class", "fc_source", "market_orientation"], links=["url", "fc_source_url"], wide=["fc_source_evidence"])
 out = []
 for d in DS:
     if d["id"] == us["id"]:
