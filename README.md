@@ -9,7 +9,8 @@ Run `python report_numbers.py` to recompute the report's headline numbers from `
 | Path | What it is |
 |---|---|
 | `report_numbers.py` | Recomputes the numbers in report sections 1.1, 4.2, 4.2.1, 4.2.2 and 4.4 |
-| `data/` | Final data, one CSV per table (dictionary below) |
+| `data/` | The three main tables, plus `data_dictionary.csv` (every column of the three: file, col, type, meaning) |
+| `data/supplementary/` | Supporting tables used for specific report sections (see "Supplementary files") |
 | `scripts/` | The scripts that built the data, kept as a record (see "Scripts") |
 
 ## Scales used in the data
@@ -35,6 +36,8 @@ Vendor-sourced classes are lower bounds: a closed board is C2 unless the vendor 
 Hong Kong is counted with China, as U.S. export controls have treated it the same since Executive Order 13936 (2020).
 
 ## Data dictionary
+
+The full column list for the three main tables, with types and code meanings, is in `data/data_dictionary.csv`.
 
 ### `fc_companies.csv` (489 rows, one per company)
 Holds every company we checked, including non-producers. **FC producers are rows with `producer_status` = confirmed or likely (327).**
@@ -85,7 +88,7 @@ Built from Kalathil's U.S. drone firm database plus makers our supplier search f
 | fc_source | in-house, outsourced, co-developed, mixed or unknown |
 | fc_source_evidence, fc_source_url | Evidence for the FC source |
 
-### Other files
+### Supplementary files (`data/supplementary/`)
 | File | What it is |
 |---|---|
 | `drone_dominance_orders.csv` | Drone Dominance Gauntlet I orders (as of 2026-09-10, plus Neros bonuses) and Gauntlet II projected allocations, with each vendor's FC source |

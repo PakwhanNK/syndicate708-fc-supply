@@ -52,10 +52,10 @@ print("FC source:", ins.fc_source.value_counts().to_dict())
 print("known source:", pct((ins.fc_source != "unknown").sum(), len(ins)))
 
 # 1.1 Demand context
-ddp = pd.read_csv(D / "drone_dominance_orders.csv")
+ddp = pd.read_csv(D / "supplementary" / "drone_dominance_orders.csv")
 print("\n== 1.1 Drone Dominance units by gauntlet:", ddp.groupby("gauntlet").units.sum().to_dict())
-faa = pd.read_csv(D / "faa_part107_yearly.csv")
+faa = pd.read_csv(D / "supplementary" / "faa_part107_yearly.csv")
 print("FAA Part 107 (yearly file):")
 print(faa.to_string(index=False))
-nd = pd.read_csv(D / "ndaa_uas_funding_by_group.csv").set_index("Product group")
+nd = pd.read_csv(D / "supplementary" / "ndaa_uas_funding_by_group.csv").set_index("Product group")
 print("NDAA small UAS (Group 1-2), $M:", nd.loc["Small UAS (Grp 1-2)"].to_dict())
