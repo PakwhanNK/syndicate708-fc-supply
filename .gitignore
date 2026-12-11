@@ -5,3 +5,4 @@ __pycache__/
 desktop.ini
 ~$*
 CLAUDE_CODE_HANDOFF.md
+scripts/master_and_merge/clean_release_*.py

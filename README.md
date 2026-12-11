@@ -108,7 +108,7 @@ Built from Kalathil's U.S. drone firm database plus makers our supplier search f
 | `census/` | Extract boards from the open-source firmware repos (pinned commits: ArduPilot `b0af1735`, PX4 `95a0c234`, betaflight/config `365df6fa`, INAV `b006087b`, rotorflight-targets `1d9cb4dc`) |
 | `vendor_verification/` | Match each board to its company and grade the evidence |
 | `capability_classes/` | Test candidate class rules against ground truth and assign C1–C3 |
-| `master_and_merge/` | Build and merge the master company and product files; Drone Dominance vendors; `clean_release_2026-12-11.py` and `clean_release_2026-12-11b.py` turned the release CSVs' explanations into codes and trimmed columns |
+| `master_and_merge/` | Build and merge the master company and product files; Drone Dominance vendors |
 | `us_demand/` | Build the U.S. drone-maker list and the FAA registration series |
 | `px4/` | PX4 flight-log vendor shares |
 
