@@ -35,6 +35,23 @@ Vendor-sourced classes are lower bounds: a closed board is C2 unless the vendor 
 
 Hong Kong is counted with China, as U.S. export controls have treated it the same since Executive Order 13936 (2020).
 
+## Data as of
+
+What each file reflects, the dates recorded in it, and when its content last changed (git history has every change). Where no date was recorded, the table says so rather than estimating one.
+
+| File | Reflects | Dates recorded in the file | Last changed |
+|---|---|---|---|
+| `fc_companies.csv` | Company searches (registries, firmware census, drone-maker and supplier searches); HQ checks through 2026-12-10 | 81 rows date their source in `sources` (2026-11-16 to 2026-12-02, or "Nov 2026") | 2026-12-11 |
+| `fc_boards.csv` | Firmware repos at the pinned commits under "Scripts", plus vendor research passes | Census expansion 2026-11-16; Blue UAS pass 2026-11-14; tier pass Nov 2026 (in `source_dataset`) | 2026-12-11 |
+| `us_drone_makers.csv` | Kalathil's U.S. drone firm database plus makers our supplier search found | Makers added 2026-11-19 and 2026-12-07 (in `note`) | 2026-12-11 |
+| `supplementary/blue_uas_fc_components.csv` | Blue UAS Framework list | Retrieved 2026-11-14; entries added to the list 2024-02-08 to 2026-07-10 | 2026-12-09 |
+| `supplementary/drone_dominance_orders.csv` | Gauntlet I orders and Gauntlet II projected allocations | Shipped/accepted as of 2026-09-10; bonus reallocation 2026-09-30 | 2026-12-09 |
+| `supplementary/fc_sourcing_links.csv` | Supply-chain databases, vendor press releases, Drone Dominance vendors | Each link's source date in `source_date` (2006 to 2026-11-30; some undated) | 2026-12-09 |
+| `supplementary/faa_part107_yearly.csv` | FAA quarterly registration files | 2015 Q4 to 2022 Q4 | 2026-12-09 |
+| `supplementary/ndaa_uas_line_items.csv`, `ndaa_uas_funding_by_group.csv` | NDAA conference reports | FY21 to FY26 | 2026-12-09 |
+| `supplementary/px4_flight_review_vendor_shares.csv` | Public PX4 Flight Review logs | Retrieval date not recorded | 2026-12-09 |
+| `supplementary/class_ground_truth.csv` | Hand-checked boards for the class rules | Not recorded | 2026-12-09 |
+
 ## Data dictionary
 
 The full column list for the three main tables, with types and code meanings, is in `data/data_dictionary.csv`. Cells hold codes, not explanations; the dictionary says what each code means. Three markers are used the same way everywhere: blank = unknown, `n/a` = does not apply, `none` = a real answer of none.
