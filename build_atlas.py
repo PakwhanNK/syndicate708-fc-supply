@@ -86,8 +86,8 @@ for c in comps:
     rec = {"name": c["company"], "local": c["local_name"], "role": c["atlas_role"], "cat": c["category"] or "candidate",
            "evidence": c["evidence"], "website": c["website"], "link": c["evidence_link"],
            "sources": [s.strip() for s in c["sources"].split(";") if s.strip()],
-           "confidence": conf(c["producer_confidence"]), "active": c["active"], "lastYear": c["last_product_year"],
-           "country": c["country"], "n": num(c["n_sources"]), "cert": status, "tier": top_class(c["company"]),
+           "confidence": conf(c["producer_confidence"]), "active": c.get("active", ""), "lastYear": c.get("last_product_year", ""),
+           "country": c["country"] or "Not yet tagged", "n": num(c["n_sources"]), "cert": status, "tier": top_class(c["company"]),
            "assurance": o.get("assurance", ""), "groupMax": "", "nProducts": num(c["n_products"]),
            "hqGrade": grade}
     if fw["boards"] or fw["registry"]:
@@ -191,9 +191,9 @@ newds = {
         src=rel_note, url="", file="release/data/fc_companies.csv",
         facets=["country", "category", "producer_status", "hq_evidence"], links=["website", "evidence_link", "hq_link"], wide=["evidence"]),
     "master-products": table(boards, id="master-products", group="Global", title="FC boards (release)",
-        blurb="Every FC board in one schema: 1,174 open-source census boards plus 114 vendor-sourced products, each with maker, HQ country, firmware, chip, IMU and CAN counts and its C1–C3 capability class.",
+        blurb="Every FC board in one schema: 1,174 open-source census boards plus 114 vendor-sourced products, each with maker, HQ country, firmware, chip, IMU and CAN counts and its C1–C3 capability class. Code columns (level_reason, c_basis, vendor_evidence) are defined in release/data/data_dictionary.csv.",
         src=rel_note, url="", file="release/data/fc_boards.csv",
-        facets=["c_level", "hq_country", "evidence_group", "firmware"], links=["evidence_url"], wide=["product", "level_reason"]),
+        facets=["c_level", "hq_country", "evidence_group", "firmware"], links=["evidence_url"], wide=["product", "note"]),
 }
 us = table(usfirms, id="us-drone-makers", group="United States", title="U.S. drone makers and the FC class they need",
            blurb="219 U.S. drone makers (200 in scope) with their drone groups, the FC class their drones need (highest across their drones) and whether they build or buy the FC.",

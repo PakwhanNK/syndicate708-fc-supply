@@ -18,7 +18,7 @@ def pct(n, d):
 # 4.2 Global supplier map: FC producers by HQ country
 co = pd.read_csv(D / "fc_companies.csv")
 prod = co[co.producer_status.isin(["confirmed", "likely"])]
-known = prod[prod.country.notna() & (prod.country != "Not yet tagged")]
+known = prod[prod.country.notna()]  # blank country = not yet established
 cn = known.country.isin(CHINA)
 print("== 4.2 FC producers")
 print("producers:", len(prod), "| confirmed", (prod.producer_status == "confirmed").sum(),
@@ -28,7 +28,7 @@ print("known country:", len(known), "| China incl. HK:", pct(cn.sum(), len(known
       "| other:", (~cn).sum(), "in", known[~cn].country.nunique(), "countries")
 
 # 4.2.1 HQ evidence (A-D)
-print("\n== 4.2.1 HQ evidence, all producers:", prod.hq_evidence.value_counts().to_dict())
+print("\n== 4.2.1 HQ evidence, all producers:", prod.hq_evidence.fillna("untagged").value_counts().to_dict())
 print("   China incl. HK:", prod[prod.country.isin(CHINA)].hq_evidence.value_counts().to_dict())
 
 # 4.2.2 Board classes: open-source census boards with a known class

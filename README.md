@@ -31,13 +31,13 @@ Vendor-sourced classes are lower bounds: a closed board is C2 unless the vendor 
 | B | Phone country code and postal address agree, or the firm's own legal-entity page |
 | C | One signal only (website, address, phone or China ICP license) |
 | D | Country from press, firmware brand or a directory listing only |
-| untagged | Country not yet established |
+| blank | Country not yet established |
 
 Hong Kong is counted with China, as U.S. export controls have treated it the same since Executive Order 13936 (2020).
 
 ## Data dictionary
 
-The full column list for the three main tables, with types and code meanings, is in `data/data_dictionary.csv`.
+The full column list for the three main tables, with types and code meanings, is in `data/data_dictionary.csv`. Cells hold codes, not explanations; the dictionary says what each code means. A blank cell always means unknown or not applicable.
 
 ### `fc_companies.csv` (489 rows, one per company)
 Holds every company we checked, including non-producers. **FC producers are rows with `producer_status` = confirmed or likely (327).**
@@ -45,41 +45,40 @@ Holds every company we checked, including non-producers. **FC producers are rows
 | Column | Meaning |
 |---|---|
 | company / local_name | Company name in English / local script |
-| country | HQ country, or "Not yet tagged" |
+| country | HQ country (blank when not established) |
 | producer_status | confirmed, likely, unsure or none (is it an FC maker?) |
 | atlas_role, category | Role in the supply chain (FC board brand, FC maker, drone OEM with in-house FC, reseller, …) |
 | producer_confidence | High / Medium / Low confidence that the firm makes FCs (not HQ confidence) |
 | hq_evidence | A–D HQ evidence level (above) |
-| hq_basis, hq_link | What the HQ call rests on, and its link |
-| website, evidence, evidence_link | Company site and the evidence that it makes FCs |
+| hq_basis, hq_link | The source behind the HQ country (registry entry, trademark owner, phone and address, …), and its link |
+| website, evidence, evidence_link | Company site and company-specific evidence that it makes FCs (blank for census brands with only board counts) |
 | sources, n_sources | Which searches found the company (registry, census, drone-maker search, …) |
 | n_products, n_open_boards | FC products, and those in open-source firmware |
 | fw_* | Boards per firmware (ArduPilot, PX4, Betaflight, INAV, Rotorflight, registry-only) |
 | mcu_summary | Main processors used |
-| active, last_product_year | Whether the firm still trades, and its latest product year |
 
 ### `fc_boards.csv` (1,288 rows, one per FC board)
 | Column | Meaning |
 |---|---|
 | product_id, product, other_names | Board ID and names |
-| company, hq_country | Maker and its HQ country ("Unresolved" / "No vendor" when unknown) |
+| company, hq_country | Maker and its HQ country (blank when unknown or an open design) |
 | evidence_group | Open-source census (measured) or Vendor-sourced (lower bound) |
 | source_dataset | Census batch or research pass the row came from |
-| vendor_verification, vendor_evidence | A–D evidence that the board belongs to that company (firmware repo field, text, name only, none) |
+| vendor_verification, vendor_evidence | A–D (or R, N/A) grade that the board belongs to that company, and codes for what the match rests on |
 | registry_only | Only a reserved ArduPilot board ID, no public board |
 | firmware, mcu, imu_count, can_ports | Board specs used for the class test |
 | c_level | C1, C2, C3, Unknown, Unresolved or N/A (peripheral) |
-| c_range, c_basis, level_reason | Range when the class is uncertain, and why the class was set |
+| c_range, c_basis, level_reason | Range when the class is uncertain, what it rests on, and the rule code that set it |
 | processor_redundant, onboard_compute | Flags beyond C3 (redundant flight computers, companion computer) |
-| redundancy_evidence, certification_claims | Vendor statements behind C3 or assurance claims |
 | list_price_usd, evidence_url | Price where found, and the source link |
+| note | Board-specific detail: class, range, vendor, redundancy and certification notes |
 
 ### `us_drone_makers.csv` (219 rows, one per U.S. drone maker)
 Built from Kalathil's U.S. drone firm database plus makers our supplier search found. **In scope = `in_scope` is True (200).**
 
 | Column | Meaning |
 |---|---|
-| firm, firm_display | Firm name |
+| firm | Firm name |
 | in_scope, list_status | Whether it is in the 200, and why not (consumer/toy, not an FC buyer, exited drones, …) |
 | operating_status, parent_in_list, foreign_parent | Status, parent in the list, foreign parent |
 | uas_groups, G1–G3 | DoD size groups the firm makes |
@@ -108,7 +107,7 @@ Built from Kalathil's U.S. drone firm database plus makers our supplier search f
 | `census/` | Extract boards from the open-source firmware repos (pinned commits: ArduPilot `b0af1735`, PX4 `95a0c234`, betaflight/config `365df6fa`, INAV `b006087b`, rotorflight-targets `1d9cb4dc`) |
 | `vendor_verification/` | Match each board to its company and grade the evidence |
 | `capability_classes/` | Test candidate class rules against ground truth and assign C1–C3 |
-| `master_and_merge/` | Build and merge the master company and product files; Drone Dominance vendors |
+| `master_and_merge/` | Build and merge the master company and product files; Drone Dominance vendors; `clean_release_2026-12-11.py` turned the release CSVs' explanations into codes |
 | `us_demand/` | Build the U.S. drone-maker list and the FAA registration series |
 | `px4/` | PX4 flight-log vendor shares |
 
